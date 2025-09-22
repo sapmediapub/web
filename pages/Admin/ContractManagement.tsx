@@ -10,18 +10,23 @@ const ContractManagement: React.FC = () => {
   const [saveSuccess, setSaveSuccess] = useState(false);
 
   useEffect(() => {
+    // Ensure the editor's state is synchronized with the template from the context,
+    // especially after the initial fetch is complete.
     setEditorState(contractTemplate);
   }, [contractTemplate]);
 
   const handleSave = async () => {
     setIsSaving(true);
+    setSaveSuccess(false);
     try {
+        // Call the context function to save the template to the database.
         await setContractTemplate(editorState);
         setSaveSuccess(true);
+        // Hide the success message after a few seconds.
         setTimeout(() => setSaveSuccess(false), 3000);
     } catch (error) {
         console.error("Failed to save template:", error);
-        alert("Error: Could not save template.");
+        alert("Error: Could not save template. Please check the console for details.");
     } finally {
         setIsSaving(false);
     }
@@ -35,6 +40,7 @@ const ContractManagement: React.FC = () => {
     <div className="max-w-4xl mx-auto space-y-6">
       <h1 className="text-3xl font-bold text-white">Manage Publishing Agreement Template</h1>
       <Card title="Contract Editor">
+        {/* Display a loading state while the template is being fetched. */}
         {isTemplateLoading ? (
             <p>Loading template...</p>
         ) : (

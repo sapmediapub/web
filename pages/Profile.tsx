@@ -152,7 +152,7 @@ const Profile: React.FC = () => {
                         <Input label="Full Name" id="name" value={formData.name} onChange={(e) => handleChange('name', e.target.value)} required />
                         <Input label="Email Address (Cannot be changed)" id="email" value={formData.email} disabled readOnly />
                         <Input label="Role (Cannot be changed)" id="role" value={formData.role} disabled readOnly />
-                        <Input label="Country" id="country" value={formData.country} onChange={(e) => handleChange('country', e.target.value)} required />
+                        <Input label="Country" id="country" value={formData.country || ''} onChange={(e) => handleChange('country', e.target.value)} required />
                         <Select label="PRO" id="pro" value={formData.pro || ''} onChange={(e) => handleChange('pro', e.target.value)}>
                              <option value="">Select your PRO</option>
                              {PRO_LIST.map((pro) => ( <option key={pro} value={pro}>{pro}</option> ))}
@@ -167,7 +167,6 @@ const Profile: React.FC = () => {
                             <DetailRow label="Role" value={<span className="px-2 py-1 text-xs font-semibold rounded-full bg-indigo-900 text-indigo-200">{user.role}</span>} />
                             <DetailRow label="Country" value={user.country} />
                             <DetailRow label="PRO" value={user.pro} />
-                            {/* FIX: Corrected typo from ipi_caE to ipi_cae */}
                             <DetailRow label="IPI/CAE #" value={user.ipi_cae} />
                         </dl>
                     </div>

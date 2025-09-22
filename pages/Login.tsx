@@ -19,8 +19,13 @@ const Login: React.FC = () => {
     setIsLoading(true);
     setError(null);
     try {
-      await login(email, password);
-      navigate('/dashboard');
+      const user = await login(email, password);
+      // Role-based redirection
+      if (user.role === UserRole.ADMIN) {
+        navigate('/admin/dashboard');
+      } else {
+        navigate('/dashboard');
+      }
     } catch (err: any) {
       setError(err.message || 'Failed to log in.');
     } finally {
@@ -52,7 +57,7 @@ const Login: React.FC = () => {
             <Button type="submit" className="w-full" isLoading={isLoading}>
                 Login
             </Button>
-            <div className="text-center">
+            <div className="text-center pt-2 border-t border-gray-700">
                 <p className="text-sm text-gray-400">
                     Don't have an account? <Link to="/register" className="text-indigo-400 hover:underline">Sign up</Link>
                 </p>

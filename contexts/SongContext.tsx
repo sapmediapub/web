@@ -1,6 +1,7 @@
 
 
 
+
 import React, { createContext, useState, useContext, ReactNode, useMemo, useCallback, useEffect } from 'react';
 import { Song, SongStatus, Revision, UserRole, Writer } from '../types';
 import { useAuth } from '../hooks/useAuth';
@@ -9,6 +10,8 @@ import { supabase } from '../services/supabaseClient';
 import type { Database } from '../supabase';
 
 interface SongContextType {
+  // FIX: Add 'songs' to the context type so it can be exposed to consumers.
+  songs: Song[];
   pendingSongs: Song[];
   registeredSongs: Song[];
   approveSong: (songId: string) => Promise<void>;
@@ -203,7 +206,8 @@ export const SongProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, [user, songs, fetchSongs]);
 
   return (
-    <SongContext.Provider value={{ pendingSongs, registeredSongs, approveSong, rejectSong, addSong, getUserSongs, getSongById, updateSong, bulkAddRegisteredSongs, isLoading, error }}>
+    // FIX: Add 'songs' to the provider value to make it accessible to consumers.
+    <SongContext.Provider value={{ songs, pendingSongs, registeredSongs, approveSong, rejectSong, addSong, getUserSongs, getSongById, updateSong, bulkAddRegisteredSongs, isLoading, error }}>
       {children}
     </SongContext.Provider>
   );

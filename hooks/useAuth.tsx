@@ -7,7 +7,7 @@ import type { Database } from '../supabase';
 
 interface AuthContextType {
   user: User | null;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<User>;
   logout: () => Promise<void>;
   updateUser: (user: User) => Promise<void>;
   register: (name: string, email: string, password: string, role: UserRole) => Promise<void>;
@@ -60,9 +60,25 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
   }, []);
 
-  const login = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const login = async (email: string, password: string): Promise<User> => {
+    const { data: authData, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
+    if (!authData.user) throw new Error("Login failed: No user returned from Supabase.");
+
+    // Fetch profile immediately after successful sign-in
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', authData.user.id)
+      .single();
+    
+    if (profileError) throw profileError;
+    if (!profile) throw new Error("Login failed: User profile not found.");
+
+    // The onAuthStateChange listener will also fire, but setting the user here
+    // allows us to return the user object immediately for role-based redirection.
+    setUser(profile as User);
+    return profile as User;
   };
 
   const register = async (name: string, email: string, password: string, role: UserRole) => {

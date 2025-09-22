@@ -1,10 +1,10 @@
+
 import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import { Song, UserRole } from '../types';
-import RevenueChart from '../components/charts/RevenueChart';
 import { useSongs } from '../contexts/SongContext';
 
 const StatCard: React.FC<{ title: string; value: string; icon: JSX.Element; linkTo?: string; isLoading?: boolean }> = ({ title, value, icon, linkTo, isLoading }) => {
@@ -39,13 +39,6 @@ const Dashboard: React.FC = () => {
   // Data for admin view
   const adminPendingCount = pendingSongs.length;
 
-  // Memoize chart data calculation (still mock, would come from API)
-  const chartData = useMemo(() => {
-    const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
-    const values = [1200, 1900, 3000, 5000, 2300, 3200];
-    return { labels, values };
-  }, []);
-
   if (!user) {
     return (
         <div className="text-center">
@@ -60,8 +53,7 @@ const Dashboard: React.FC = () => {
     <div className="space-y-8">
       <h1 className="text-3xl font-bold text-white">Welcome, {user.name}!</h1>
       
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard title="Lifetime Earnings" value="$12,345.67" icon={<IconCash />} />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <StatCard 
           title="Registered Songs" 
           value={userRegisteredSongs.length.toString()} 
@@ -79,12 +71,7 @@ const Dashboard: React.FC = () => {
         ) : (
              <StatCard title="Pending Songs" value={userPendingSongs.length.toString()} icon={<IconClock />} isLoading={areSongsLoading} />
         )}
-        <StatCard title="Last Payout" value="$1,200.00" icon={<IconReceipt />} />
       </div>
-
-      <Card title="Revenue Overview">
-        <RevenueChart data={chartData} />
-      </Card>
 
       {user.role === UserRole.ADMIN && (
           <Card title="Admin Panel">
@@ -135,17 +122,11 @@ const Dashboard: React.FC = () => {
   );
 };
 
-const IconCash = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
-);
 const IconMusic = () => (
     <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 6l12-3" /></svg>
 );
 const IconClock = () => (
     <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-);
-const IconReceipt = () => (
-     <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
 );
 
 export default Dashboard;

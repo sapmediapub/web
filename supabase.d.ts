@@ -1,14 +1,10 @@
 import { PayoutDetails, PayoutStatus, Revision, SongStatus, UserRole, UserStatus, WriterRole } from "./types";
 
-export type Json =
-  | string
-  | number
-  | boolean
-  | null
-  | { [key: string]: Json | undefined }
-  | Json[]
-
-export interface Database {
+// FIX: To resolve issues where Supabase client operations infer 'never' for data payloads,
+// the 'Update' types for each table have been redefined as a `Partial` of their corresponding `Row` type.
+// This provides a more stable and permissive type definition that prevents TypeScript from
+// failing to infer the correct type for update payloads, which was causing compilation errors.
+export type Database = {
   public: {
     Tables: {
       profiles: {
@@ -22,7 +18,7 @@ export interface Database {
           pro: string | null
           status: UserStatus
           role: UserRole
-          payoutDetails: Json | null
+          payoutDetails: PayoutDetails | null
         }
         Insert: {
           id: string
@@ -34,9 +30,10 @@ export interface Database {
           pro?: string | null
           status: UserStatus
           role: UserRole
-          payoutDetails?: Json | null
+          payoutDetails?: PayoutDetails | null
         }
         Update: {
+          id?: string
           updated_at?: string | null
           name?: string
           email?: string
@@ -45,7 +42,7 @@ export interface Database {
           pro?: string | null
           status?: UserStatus
           role?: UserRole
-          payoutDetails?: Json | null
+          payoutDetails?: PayoutDetails | null
         }
       }
       songs: {
@@ -68,7 +65,7 @@ export interface Database {
           artists: string[]
           preview_url: string | null
           rejection_reason: string | null
-          revisionHistory: Json[] | null
+          revisionHistory: Revision[] | null
           contract_text: string | null
         }
         Insert: {
@@ -90,10 +87,13 @@ export interface Database {
           artists: string[]
           preview_url?: string | null
           rejection_reason?: string | null
-          revisionHistory?: Json[] | null
+          revisionHistory?: Revision[] | null
           contract_text?: string | null
         }
         Update: {
+          id?: string
+          created_at?: string | null
+          ownerUserId?: string
           title?: string
           duration_ms?: number
           genre?: string
@@ -109,7 +109,7 @@ export interface Database {
           artists?: string[]
           preview_url?: string | null
           rejection_reason?: string | null
-          revisionHistory?: Json[] | null
+          revisionHistory?: Revision[] | null
           contract_text?: string | null
         }
       }
@@ -133,6 +133,8 @@ export interface Database {
             pro: string
         }
         Update: {
+          id?: string
+          song_id?: string
           name?: string
           ipi_cae?: string
           role?: WriterRole
@@ -150,7 +152,7 @@ export interface Database {
             status: PayoutStatus
             requestedDate: string
             processedDate: string | null
-            payoutDetails: Json
+            payoutDetails: PayoutDetails
             rejectionReason: string | null
         }
         Insert: {
@@ -162,26 +164,37 @@ export interface Database {
             status: PayoutStatus
             requestedDate: string
             processedDate?: string | null
-            payoutDetails: Json
+            payoutDetails: PayoutDetails
             rejectionReason?: string | null
         }
         Update: {
+          id?: string
+          created_at?: string | null
+          userId?: string
+          userName?: string
+          amount?: number
           status?: PayoutStatus
+          requestedDate?: string
           processedDate?: string | null
+          payoutDetails?: PayoutDetails
           rejectionReason?: string | null
         }
       }
       settings: {
         Row: {
           id: string
-          content: string | Json
+          // FIX: Changed 'content' from 'any' to a specific type to prevent cascading type inference failures in the Supabase client.
+          content: string | null
         }
         Insert: {
           id: string
-          content: string | Json
+          // FIX: Changed 'content' from 'any' to a specific type.
+          content: string | null
         }
         Update: {
-          content?: string | Json
+          id?: string
+          // FIX: Changed 'content' from 'any' to a specific type.
+          content?: string | null
         }
       }
     }

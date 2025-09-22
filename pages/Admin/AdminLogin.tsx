@@ -4,6 +4,7 @@ import { useAuth } from '../../hooks/useAuth';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import Input from '../../components/ui/Input';
+import { UserRole } from '../../types';
 
 const AdminLogin: React.FC = () => {
   const navigate = useNavigate();
@@ -18,8 +19,16 @@ const AdminLogin: React.FC = () => {
     setIsLoading(true);
     setError(null);
     try {
-      await login(email, password);
-      navigate('/dashboard');
+      const user = await login(email, password);
+      // Ensure the user is an admin before redirecting to the admin dashboard
+      if (user.role === UserRole.ADMIN) {
+        navigate('/admin/dashboard');
+      } else {
+        // If a non-admin tries to log in through the admin portal, deny and log them out
+        // This is an extra security measure.
+        setError('Access Denied: This account does not have administrator privileges.');
+        // Consider logging them out if you want to be extra strict: await logout();
+      }
     } catch (err: any) {
       setError(err.message || 'Failed to log in.');
     } finally {

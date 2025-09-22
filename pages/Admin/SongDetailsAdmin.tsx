@@ -1,4 +1,3 @@
-
 import React, { useState, useMemo } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Song, SongStatus } from '../../types';
@@ -119,6 +118,17 @@ const SongDetailsAdmin: React.FC = () => {
                         <DetailItem label="Duration" value={`${Math.floor(song.duration_ms / 60000)}:${('0' + Math.floor((song.duration_ms % 60000) / 1000)).slice(-2)}`} />
                         <DetailItem label="Submitted By" value={song.ownerName || 'N/A'} />
                         <DetailItem label="Release Date" value={song.release_date || 'N/A'} />
+                        <DetailItem label="Album" value={song.album || 'N/A'} />
+                        <DetailItem 
+                          label="Preview URL" 
+                          value={
+                            song.preview_url ? (
+                                <a href={song.preview_url} target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:underline break-all">
+                                    Listen to Preview
+                                </a>
+                            ) : 'N/A'
+                          } 
+                        />
                       </div>
                       {song.status === SongStatus.REJECTED && song.rejection_reason && (
                         <DetailItem label="Rejection Reason" value={<p className="text-red-400 whitespace-pre-wrap">{song.rejection_reason}</p>} />
